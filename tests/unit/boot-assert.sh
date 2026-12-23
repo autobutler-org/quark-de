@@ -32,6 +32,8 @@ good() {
 	tree 1:quark 1 true >"$1/tree.json"
 	ppm 10 200 >"$1/shot.ppm"
 	echo 'sway[812]: [sway/config.c:899] Running deferred commands' >"$1/journal.txt"
+	echo 'quark: signed out' >"$1/session-logs.txt"
+	echo ok >"$1/keyring.txt"
 }
 
 expect_fail() {
@@ -79,5 +81,19 @@ expect_fail "$tmp/noshot" "a boot with no screenshot" "no screenshot"
 good "$tmp/journal"
 echo 'sway[812]: [sway/config.c:801] Error on line 42 (/usr/local/share/quark-de/sway/config)' >>"$tmp/journal/journal.txt"
 expect_fail "$tmp/journal" "a journal with a sway config error" "Error on line 42"
+
+good "$tmp/nokeyring"
+rm "$tmp/nokeyring/keyring.txt"
+expect_fail "$tmp/nokeyring" "a boot with no keyring result" "no keyring check"
+
+good "$tmp/locked"
+echo 'secret-tool: Cannot create an item in a locked collection' >"$tmp/locked/keyring.txt"
+expect_fail "$tmp/locked" "a locked keyring" "Cannot create an item in a locked collection"
+
+for log in journal.txt session-logs.txt; do
+	good "$tmp/late-$log"
+	echo 'WARNING **: libsecret_error: secret_service_get_sync: not provided by any .service files' >>"$tmp/late-$log/$log"
+	expect_fail "$tmp/late-$log" "a Quark that could not reach the keyring ($log)" "libsecret_error"
+done
 
 echo "ok  boot assertions"

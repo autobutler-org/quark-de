@@ -1,8 +1,8 @@
 #!/bin/sh
 # Usage: run.sh <quark AppImage> <out dir>
 # Boot a Debian cloud image in QEMU/KVM, install quark-de and the real Quark app in it, reboot into
-# the greetd autologin, wait up to 180 s for the session, then collect tree.json, shot.png, shot.ppm,
-# journal.txt, session-logs.txt and serial.log into <out dir> and judge them with assert.sh.
+# the greetd autologin, wait up to 180 s for the session, then collect tree.json, keyring.txt, shot.png,
+# shot.ppm, journal.txt, session-logs.txt and serial.log into <out dir> and judge them with assert.sh.
 # Needs qemu-system-x86_64, qemu-img, genisoimage (or mkisofs), ssh, curl and a usable /dev/kvm.
 # Downloads are cached in $BOOT_CACHE (default: <out dir>/cache).
 set -eu
@@ -43,7 +43,7 @@ fi
 [ -r "$appimage" ] || die "$appimage not found; fetch it with tests/boot/fetch-quark.sh"
 
 mkdir -p "$out" "$cache" "$work"
-rm -f "$out/tree.json" "$out/shot.png" "$out/shot.ppm" "$out/journal.txt" "$out/session-logs.txt" "$out/serial.log"
+rm -f "$out/tree.json" "$out/keyring.txt" "$out/shot.png" "$out/shot.ppm" "$out/journal.txt" "$out/session-logs.txt" "$out/serial.log"
 
 # The base image, checked against Debian's SHA512SUMS; reused from the cache when it still matches.
 curl -fsSLo "$cache/SHA512SUMS" "$images/SHA512SUMS"
@@ -123,7 +123,7 @@ fi
 if rebooted; then
 	vssh 'rm -rf /tmp/probe' || :
 	if vssh 'sudo -u quark sh -s collect /tmp/probe' <"$here/probe.sh"; then
-		for f in tree.json shot.png shot.ppm; do
+		for f in tree.json keyring.txt shot.png shot.ppm; do
 			vssh "cat /tmp/probe/$f" >"$out/$f" || rm -f "$out/$f"
 		done
 	fi
