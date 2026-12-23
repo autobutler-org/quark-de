@@ -40,6 +40,7 @@ harness_teardown() {
 	fi
 	if [ -n "${dbus_pid:-}" ]; then
 		kill "$dbus_pid" 2>/dev/null || :
+		rm -f "$dbus_socket"
 	fi
 	session_pids | xargs -r kill 2>/dev/null || :
 	wait_for 5 no_session_pids || :
@@ -61,8 +62,9 @@ no_session_pids() {
 }
 
 dbus_start() {
-	dbus_pid="$(dbus-daemon --session --fork --nopidfile --print-pid --address="unix:path=$runtime/bus")"
-	DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
+	dbus_socket="/tmp/dbus-${tmp##*.}"
+	DBUS_SESSION_BUS_ADDRESS="unix:path=$dbus_socket"
+	dbus_pid="$(dbus-daemon --session --fork --nopidfile --print-pid --address="$DBUS_SESSION_BUS_ADDRESS")"
 	export DBUS_SESSION_BUS_ADDRESS
 }
 
