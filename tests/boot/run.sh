@@ -95,8 +95,10 @@ until_deadline $(($(date +%s) + 300)) vssh true || die "the guest did not answer
 log "provisioning (log: $out/provision.log)"
 tar -C "$repo" --exclude=.git -cf - . | vssh 'rm -rf quark-de && mkdir quark-de && tar -xf - -C quark-de'
 vssh 'cat >quark.AppImage' <"$appimage"
-vssh 'sudo sh quark-de/tests/boot/provision.sh ~/quark-de ~/quark.AppImage' >"$out/provision.log" 2>&1 ||
-	die "provisioning failed; see the end of $out/provision.log"
+vssh 'sudo sh quark-de/tests/boot/provision.sh ~/quark-de ~/quark.AppImage' >"$out/provision.log" 2>&1 || {
+	tail -n 30 "$out/provision.log" >&2 || :
+	die "provisioning failed; the last lines are above, all of them in $out/provision.log"
+}
 
 first_boot="$(vssh cat /proc/sys/kernel/random/boot_id)"
 vssh 'sudo systemctl reboot' || :
