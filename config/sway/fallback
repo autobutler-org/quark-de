@@ -3,6 +3,13 @@ set $mod Mod4
 exec sh -c 'swaynag -t error -m "$QUARK_DE_ERROR" -B "Log out" "swaymsg exit"'
 exec foot
 
-bindsym $mod+Shift+e exec swaynag -t warning -m 'Log out of Quark?' -B 'Log out' 'quark-de-logout' -Z 'Lock' 'swaylock -f' -B 'Power off' 'quark-de-logout poweroff' -B 'Reboot' 'quark-de-logout reboot'
+bindsym $mod+Shift+e mode logout, exec "swaynag -t warning -m 'Log out of Quark? Super+E log out · Super+L lock · Super+P power off · Super+R reboot · Esc cancel' -B 'Log out' 'quark-de-logout' -Z 'Lock' 'swaylock -f' -B 'Power off' 'quark-de-logout poweroff' -B 'Reboot' 'quark-de-logout reboot'; swaymsg mode default"
+mode logout {
+	bindsym $mod+e mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-logout
+	bindsym $mod+l mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec swaylock -f
+	bindsym $mod+p mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-logout poweroff
+	bindsym $mod+r mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-logout reboot
+	bindsym Escape mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot
+}
 
 include /etc/sway/config.d/*

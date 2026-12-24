@@ -29,6 +29,8 @@ binding_problems() {
 			if (!(ws in targets)) printf "line %d: unknown workspace %s in: %s\n", NR, ws, $0
 		}
 		$1 == "set" { vars[$2] = $3 }
+		$1 == "mode" && $NF == "{" { mode = $2 }
+		$1 == "}" { mode = "" }
 		$1 == "bindsym" {
 			if (!targets_set) {
 				targets_set = 1
@@ -38,8 +40,8 @@ binding_problems() {
 			i = 2
 			while ($i ~ /^--/) i++
 			key = normalize(expand($i))
-			if (key in seen) printf "line %d: %s is already bound on line %d\n", NR, key, seen[key]
-			else seen[key] = NR
+			if ((mode, key) in seen) printf "line %d: %s is already bound on line %d\n", NR, key, seen[mode, key]
+			else seen[mode, key] = NR
 			for (j = i + 1; j <= NF; j++) {
 				if ($j == "workspace" && $(j - 1) != "exec") {
 					ws = $(j + 1) == "number" ? $(j + 2) : $(j + 1)
@@ -73,14 +75,21 @@ bindsym Shift+$mod+E exec true
 bindsym $mod+2 workspace 2:browsr
 bindsym $mod+3 exec quark-de-focus $termnal foot foot
 bindsym $mod+4 exec quark-de-missing
+mode logout {
+	bindsym $mod+1 exec true
+	bindsym Escape exec true
+	bindsym Escape exec false
+}
+bindsym $mod+4 exec true
 EOF
 problems="$(binding_problems "$tmp/broken.config")"
 for want in 'line 6: mod4+1 is already bound on line 5' 'line 8: mod4+shift+e is already bound on line 7' \
-	'line 9: unknown workspace 2:browsr' "line 10: unknown workspace \$termnal" 'line 11: quark-de-missing is not installed'; do
+	'line 9: unknown workspace 2:browsr' "line 10: unknown workspace \$termnal" 'line 11: quark-de-missing is not installed' \
+	'line 15: escape is already bound on line 14' 'line 17: mod4+4 is already bound on line 11'; do
 	printf '%s\n' "$problems" | grep -qF "$want" || fail "the keybinding check missed '$want'; it reported:
 $problems"
 done
-[ "$(printf '%s\n' "$problems" | wc -l)" -eq 5 ] || fail "the keybinding check reported extra problems:
+[ "$(printf '%s\n' "$problems" | wc -l)" -eq 7 ] || fail "the keybinding check reported extra problems:
 $problems"
 
 sway_start
@@ -158,7 +167,7 @@ for case in 2:2:browser 3:3:terminal 1:1:quark; do
 done
 
 nagged() {
-	grep -qxF 'Log out of Quark?' "$tmp/swaynag.args" 2>/dev/null
+	grep -q '^Log out of Quark?' "$tmp/swaynag.args" 2>/dev/null
 }
 
 press Shift+e
