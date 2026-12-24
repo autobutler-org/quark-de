@@ -140,7 +140,20 @@ output HDMI-A-1 position 1920 0
 
 ## Log out and power
 
-`Super+Shift+E` opens a bar with Log out, Lock, Power off and Reboot. Each of Log out, Power off and Reboot runs
+`Super+Shift+E` opens a bar with Log out, Lock, Power off and Reboot. Click one, or use the keyboard:
+
+| Keys      | Does          |
+| --------- | ------------- |
+| `Super+E` | log out       |
+| `Super+L` | lock          |
+| `Super+P` | power off     |
+| `Super+R` | reboot        |
+| `Esc`     | close the bar |
+
+The other shortcuts are off until the bar closes. Typing without `Super` still goes to the app underneath, so it cannot
+log you out.
+
+Each of Log out, Power off and Reboot runs
 `quark-de-logout`, which stops Quark's restart loop, asks Quark to close (SIGTERM, then up to 5 seconds to save
 and exit), stops `graphical-session.target` when there is a systemd user session, and then logs out of sway or
 asks systemd-logind to power off or reboot (`systemctl poweroff` / `systemctl reboot`, no sudo). If logind refuses,
