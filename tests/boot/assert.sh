@@ -1,10 +1,11 @@
 #!/bin/sh
 # Usage: assert.sh <dir>
 # Judge what tests/boot/run.sh collected from a booted VM: tree.json (swaymsg -t get_tree),
-# shot.ppm (grim -t ppm) and journal.txt (journalctl -b). Prints every failure, exits 1 if any.
+# keyring.txt (probe.sh), shot.ppm (grim -t ppm), journal.txt (journalctl -b) and session-logs.txt
+# (quark-de's logs). Prints every failure, exits 1 if any.
 set -eu
 
-readonly dir="${1:?usage: assert.sh <dir with tree.json, shot.ppm and journal.txt>}"
+readonly dir="${1:?usage: assert.sh <dir with tree.json, keyring.txt, shot.ppm, journal.txt and session-logs.txt>}"
 readonly quark=org.autobutler.quark
 failed=0
 
@@ -69,5 +70,17 @@ if [ -e "$dir/journal.txt" ] && grep 'Error on line' "$dir/journal.txt" >"$dir/j
 	sed 's/^/  /' "$dir/journal-errors.txt" >&2
 fi
 
-[ "$failed" = 0 ] && echo "ok  quark is fullscreen and focused on 1:quark, the screen is lit, the journal has no sway config errors"
+if [ ! -s "$dir/keyring.txt" ]; then
+	bad "no keyring check (no keyring.txt); the session never came up or probe.sh failed"
+elif ! grep -qx ok "$dir/keyring.txt"; then
+	bad "the session keyring does not work:"
+	sed 's/^/  /' "$dir/keyring.txt" >&2
+fi
+
+if grep -hi 'libsecret[_ ]*error' "$dir/journal.txt" "$dir/session-logs.txt" >"$dir/keyring-errors.txt" 2>/dev/null; then
+	bad "Quark could not use the keyring:"
+	sed 's/^/  /' "$dir/keyring-errors.txt" >&2
+fi
+
+[ "$failed" = 0 ] && echo "ok  quark is fullscreen and focused on 1:quark, the screen is lit, the keyring works, the journal has no sway config errors"
 exit "$failed"

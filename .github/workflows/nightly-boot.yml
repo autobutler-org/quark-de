@@ -1,7 +1,7 @@
 name: Nightly boot
 
 # Boot a Debian cloud image with quark-de and the real Quark app installed, autologin through greetd,
-# and check Quark comes up fullscreen and focused on 1:quark. Slow; not a required PR check.
+# and check Quark comes up fullscreen and focused on 1:quark with a working keyring. Slow; not a required PR check.
 on:
   schedule:
     - cron: "17 4 * * *"
@@ -50,6 +50,7 @@ jobs:
             ${{ runner.temp }}/boot/shot.png
             ${{ runner.temp }}/boot/tree.json
             ${{ runner.temp }}/boot/views.txt
+            ${{ runner.temp }}/boot/keyring.txt
             ${{ runner.temp }}/boot/journal.txt
             ${{ runner.temp }}/boot/session-logs.txt
             ${{ runner.temp }}/boot/provision.log

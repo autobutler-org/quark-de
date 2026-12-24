@@ -36,7 +36,7 @@ session_stop() {
 	dbus_pid=
 	session_pids | xargs -r kill -9 2>/dev/null || :
 	wait_for 5 no_session_pids || fail "the previous test session did not exit"
-	rm -f "$runtime"/sway-ipc.*.sock "$runtime"/wayland-* "$runtime/bus"
+	rm -f "$runtime"/sway-ipc.*.sock "$runtime"/wayland-* "$dbus_socket"
 }
 
 bus_() {
