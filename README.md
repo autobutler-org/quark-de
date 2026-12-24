@@ -27,7 +27,8 @@ out. Once sway is gone, Quark is not restarted. Quark's output is appended to
 
 ## Keybinds
 
-`Super` is the Windows/Command key.
+`Super` is the Windows/Command key. On a keyboard without one, `Ctrl+Alt+1`, `Ctrl+Alt+2` and `Ctrl+Alt+3` do the
+same as `Super+1`, `Super+2` and `Super+3`.
 
 | Keys            | Does                           |
 | --------------- | ------------------------------ |

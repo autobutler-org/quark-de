@@ -118,11 +118,19 @@ if command -v wtype >/dev/null; then
 		esac
 		sway_env env WAYLAND_DISPLAY="$display" wtype -M logo "$@" -m logo
 	}
+	press_ctrl_alt() {
+		guard_session
+		sway_env env WAYLAND_DISPLAY="$display" wtype -M ctrl -M alt -k "$1" -m alt -m ctrl
+	}
 else
 	echo "note: wtype not found (sudo apt install wtype); running the bound commands instead of pressing keys" >&2
 	press() {
 		guard_session
 		binding_run "$1"
+	}
+	press_ctrl_alt() {
+		guard_session
+		swaymsg_ "$(sed -n "s/^bindsym Ctrl+Alt+$1 //p" "$config")" >/dev/null
 	}
 fi
 
@@ -141,6 +149,12 @@ for case in 1:1:quark 2:2:browser 3:3:terminal; do
 	wait_for 5 workspace_is "$ws" || fail "a second Super+Tab focused $(focused_workspace), not $ws"
 	press 1
 	wait_for 5 workspace_is 1:quark || fail "Super+1 from $ws focused $(focused_workspace), not 1:quark"
+done
+
+for case in 2:2:browser 3:3:terminal 1:1:quark; do
+	key="${case%%:*}" ws="${case#*:}"
+	press_ctrl_alt "$key"
+	wait_for 5 workspace_is "$ws" || fail "Ctrl+Alt+$key focused $(focused_workspace), not $ws"
 done
 
 nagged() {
