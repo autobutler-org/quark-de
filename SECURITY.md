@@ -55,10 +55,11 @@ Quark plugin, a dependency of Quark) can drive the whole session.
 
 What Quark DE does about it:
 
-- The browser starts without `SWAYSOCK` and `I3SOCK` in its environment, both at login and when Super+2 relaunches
-  it, so the browser and the processes it spawns are not handed the socket path. This is defense in depth, not a
-  boundary: a process running as the same user can still find the socket in `$XDG_RUNTIME_DIR`. A sandboxed browser
-  (Flatpak, snap) cannot.
+- The browser starts via `quark-de-browser`, which strips `SWAYSOCK` and `I3SOCK` from its environment both at
+  login and when `Super+2` relaunches it. When Flatpak `org.mozilla.firefox` is installed, `quark-de-browser`
+  prefers it over the unsandboxed distro binary so Firefox runs inside the Flatpak sandbox without direct access to
+  `$HOME` or `$XDG_RUNTIME_DIR` (using portals for downloads). Without Flatpak, stripping the env vars is defense
+  in depth only, not a boundary, because a same-UID process can still find the socket in `$XDG_RUNTIME_DIR`.
 - `bindsym --locked` is used only for media and brightness keys. Locking is `swaylock`, which uses the
   ext-session-lock protocol: an IPC client cannot dismiss it, and no key binding that acts on the session may be
   `--locked`.

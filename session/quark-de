@@ -40,8 +40,14 @@ hint() {
 	esac
 }
 
+has_flatpak_firefox() {
+	command -v flatpak >/dev/null 2>&1 && flatpak info org.mozilla.firefox >/dev/null 2>&1
+}
+
 browser() {
-	if ! command -v firefox >/dev/null 2>&1 && command -v firefox-esr >/dev/null 2>&1; then
+	if has_flatpak_firefox; then
+		echo flatpak-firefox
+	elif ! command -v firefox >/dev/null 2>&1 && command -v firefox-esr >/dev/null 2>&1; then
 		echo firefox-esr
 	else
 		echo firefox
@@ -67,7 +73,9 @@ warn_optional() {
 check() {
 	missing=0
 	for cmd in "$@"; do
-		if command -v "$cmd" >/dev/null 2>&1; then
+		if [ "$cmd" = flatpak-firefox ]; then
+			echo "ok       org.mozilla.firefox (flatpak)"
+		elif command -v "$cmd" >/dev/null 2>&1; then
 			echo "ok       $cmd"
 		else
 			echo "missing  $cmd — $(hint "$cmd")"
@@ -171,6 +179,7 @@ case "${1:-}" in
 esac
 
 for cmd in foot "$(browser)"; do
+	[ "$cmd" = flatpak-firefox ] && continue
 	command -v "$cmd" >/dev/null 2>&1 || log "warning: $cmd is missing, so its workspace stays empty — $(hint "$cmd")"
 done
 

@@ -69,7 +69,7 @@ act() {
 	workspace) swaymsg -q workspace "$2" ;;
 	launch)
 		case "$2" in
-		browser) detach quark-de-focus 2:browser 'firefox(-esr)?' quark-de-browser ;;
+		browser) detach quark-de-focus 2:browser '(org\.mozilla\.firefox|firefox(-esr)?)' quark-de-browser ;;
 		terminal) detach quark-de-focus 3:terminal foot foot ;;
 		esac
 		;;
