@@ -117,15 +117,22 @@ logout
 expect_calls 'systemctl --user show-environment' 'systemctl --user stop graphical-session.target' 'swaymsg exit'
 echo "ok  logout works without a respawn loop"
 
+case=suspend
+case_setup "$case"
+logout suspend
+expect_calls 'systemctl suspend'
+echo "ok  suspend goes through logind without closing the session"
+
 case=bad-action
 case_setup "$case"
-if logout suspend; then fail "$case: an unknown action was accepted"; fi
+if logout hibernate; then fail "$case: an unknown action was accepted"; fi
 expect_calls
 echo "ok  logout rejects an unknown action"
 
 for config in "$repo/config/sway/config" "$repo/config/sway/fallback"; do
 	binding="$(grep "^bindsym \\\$mod+Shift+e " "$config")" || fail "no Super+Shift+E in $config"
 	for part in "-B 'Log out' 'quark-de-logout'" "-Z 'Lock' 'quark-de-lock'" \
+		"-B 'Suspend' 'quark-de-logout suspend'" \
 		"-B 'Power off' 'quark-de-logout poweroff'" "-B 'Reboot' 'quark-de-logout reboot'"; do
 		case "$binding" in
 		*"$part"*) ;;
@@ -133,4 +140,4 @@ for config in "$repo/config/sway/config" "$repo/config/sway/fallback"; do
 		esac
 	done
 done
-echo "ok  Super+Shift+E offers log out, lock, power off and reboot"
+echo "ok  Super+Shift+E offers log out, lock, suspend, power off and reboot"

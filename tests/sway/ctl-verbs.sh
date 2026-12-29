@@ -44,11 +44,15 @@ wait_for 10 file_has "$tmp/firefox.args" "$url" || fail "open-url did not hand t
 quark_ctl lock || fail "'quark-de-ctl lock' failed"
 wait_for 5 test -e "$tmp/swaylock.ran" || fail "lock did not start swaylock"
 quark_ctl logout || fail "'quark-de-ctl logout' failed"
+quark_ctl suspend || fail "'quark-de-ctl suspend' failed"
+quark_ctl reboot || fail "'quark-de-ctl reboot' failed"
 quark_ctl poweroff || fail "'quark-de-ctl poweroff' failed"
 wait_for 5 file_has "$tmp/logout.args" poweroff || fail "poweroff did not run quark-de-logout poweroff"
 file_has "$tmp/logout.args" logout || fail "logout did not run quark-de-logout"
+file_has "$tmp/logout.args" suspend || fail "suspend did not run quark-de-logout suspend"
+file_has "$tmp/logout.args" reboot || fail "reboot did not run quark-de-logout reboot"
 
-for args in "launch xterm" "open-url javascript:alert(1)" "open-url" "workspace 4:other" "lock now" "exec foot" "reboot"; do
+for args in "launch xterm" "open-url javascript:alert(1)" "open-url" "workspace 4:other" "lock now" "exec foot" "hibernate"; do
 	# shellcheck disable=SC2086
 	if quark_ctl $args 2>"$tmp/err"; then
 		fail "'quark-de-ctl $args' was accepted"

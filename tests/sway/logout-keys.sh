@@ -68,7 +68,7 @@ called() {
 	[ "$(cat "$tmp/calls" 2>/dev/null)" = "$1" ]
 }
 
-for case in e:logout l:lock p:poweroff r:reboot; do
+for case in e:logout l:lock s:suspend p:poweroff r:reboot; do
 	key="${case%%:*}" want="${case#*:}"
 	rm -f "$tmp/calls"
 	open_bar

@@ -16,7 +16,7 @@ Commands (contract v1; Quark sends the same words as an i3-ipc RUN_COMMAND on it
   workspace 1:quark|2:browser|3:terminal   switch workspace
   launch browser|terminal                  switch to the app's workspace, starting it if it is not running
   open-url <http(s) URL>                   open the URL in the browser and switch to 2:browser
-  lock | logout | poweroff                 lock the screen, log out, power off
+  lock | logout | suspend | reboot | poweroff   lock, log out, suspend, reboot, power off
 
 Queries Quark may send on its socket: get_workspaces, get_tree, get_version, and
 subscribe to ["workspace","window"] events. Everything else is rejected.
@@ -53,7 +53,7 @@ check() {
 		*[![:graph:]]*) reject "the URL has spaces or control characters; percent-encode them" ;;
 		esac
 		;;
-	1:lock | 1:logout | 1:poweroff) ;;
+	1:lock | 1:logout | 1:suspend | 1:reboot | 1:poweroff) ;;
 	*) reject "'$*' is not an allowed command" ;;
 	esac
 }
@@ -79,6 +79,8 @@ act() {
 		;;
 	lock) detach quark-de-lock ;;
 	logout) detach quark-de-logout ;;
+	suspend) detach quark-de-logout suspend ;;
+	reboot) detach quark-de-logout reboot ;;
 	poweroff) detach quark-de-logout poweroff ;;
 	esac
 }

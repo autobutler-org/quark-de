@@ -3,10 +3,11 @@ set $mod Mod4
 exec sh -c 'swaynag -t error -m "$QUARK_DE_ERROR" -B "Log out" "swaymsg exit"'
 exec foot
 
-bindsym $mod+Shift+e mode logout, exec "swaynag -t warning -m 'Log out of Quark? Super+E log out · Super+L lock · Super+P power off · Super+R reboot · Esc cancel' -B 'Log out' 'quark-de-logout' -Z 'Lock' 'quark-de-lock' -B 'Power off' 'quark-de-logout poweroff' -B 'Reboot' 'quark-de-logout reboot'; swaymsg mode default"
+bindsym $mod+Shift+e mode logout, exec "swaynag -t warning -m 'Log out of Quark? Super+E log out · Super+L lock · Super+S suspend · Super+P power off · Super+R reboot · Esc cancel' -B 'Log out' 'quark-de-logout' -Z 'Lock' 'quark-de-lock' -B 'Suspend' 'quark-de-logout suspend' -B 'Power off' 'quark-de-logout poweroff' -B 'Reboot' 'quark-de-logout reboot'; swaymsg mode default"
 mode logout {
 	bindsym $mod+e mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-logout
 	bindsym $mod+l mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-lock
+	bindsym $mod+s mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-logout suspend
 	bindsym $mod+p mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-logout poweroff
 	bindsym $mod+r mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot, exec quark-de-logout reboot
 	bindsym Escape mode default, exec pkill -f ^swaynag.*quark-de-logout.reboot
