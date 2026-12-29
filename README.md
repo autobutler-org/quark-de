@@ -36,6 +36,7 @@ same as `Super+1`, `Super+2` and `Super+3`.
 | `Super+2`       | browser (starts it if closed)  |
 | `Super+3`       | terminal (starts it if closed) |
 | `Super+Tab`     | back to Quark; again to return |
+| `Super+Space`   | app launcher                   |
 | `Super+/`       | show these keys                |
 | `Super+F1`      | show these keys                |
 | `Super+L`       | lock the screen                |

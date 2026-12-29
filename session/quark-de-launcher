@@ -1,0 +1,12 @@
+#!/bin/sh
+# Launch installed desktop applications (.desktop entries from XDG_DATA_DIRS).
+set -eu
+
+if command -v fuzzel >/dev/null 2>&1; then
+	exec fuzzel "$@"
+fi
+if command -v wofi >/dev/null 2>&1; then
+	exec wofi --show drun --allow-images --prompt Apps "$@"
+fi
+swaynag -t warning -m 'The app launcher needs wofi or fuzzel: sudo apt install wofi'
+exit 1
