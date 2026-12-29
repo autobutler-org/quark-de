@@ -103,6 +103,19 @@ What Quark DE does about it:
 - `quark-de` prepends its installed `xdg/` directory to `XDG_CONFIG_DIRS` and passes it to
   `dbus-update-activation-environment` so D-Bus-activated `xdg-desktop-portal-wlr` picks up that config.
 
+## Auto-login
+
+Enabling display-manager auto-login (such as `greetd` `initial_session`, GDM `AutomaticLoginEnable`, SDDM
+`[Autologin]`, or LightDM `autologin-user`) into Quark DE gives anyone who powers on or reboots the device
+immediate access to the session, browser, and terminal unless the session locks immediately on startup.
+
+If you use auto-login on a device with sensitive data:
+
+- Install `swaylock` and lock immediately on startup by adding `exec quark-de-lock` (or `exec swaylock -f`) in
+  `~/.config/quark-de/sway/autologin`.
+- Run `quark-de --check`: it detects common display-manager auto-login configs and warns if `swaylock` or a
+  startup lock drop-in is missing.
+
 ## Out of scope
 
 - Attacks requiring physical access to an unlocked device. The threat model assumes the box is in your home; if someone

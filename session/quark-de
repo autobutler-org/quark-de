@@ -148,6 +148,61 @@ check_portals() {
 	done
 }
 
+detect_autologin() {
+	etc="${QUARK_DE_ETC:-/etc}"
+	if [ -r "$etc/greetd/config.toml" ] && grep -Eq '^[[:space:]]*\[initial_session\]' "$etc/greetd/config.toml"; then
+		echo "$etc/greetd/config.toml"
+		return 0
+	fi
+	for f in "$etc/gdm3/custom.conf" "$etc/gdm/custom.conf"; do
+		if [ -r "$f" ] && grep -Eq '^[[:space:]]*AutomaticLoginEnable[[:space:]]*=[[:space:]]*[Tt]rue' "$f"; then
+			echo "$f"
+			return 0
+		fi
+	done
+	for f in "$etc/sddm.conf" "$etc"/sddm.conf.d/*.conf; do
+		if [ -r "$f" ] && awk '
+			/^[[:space:]]*\[Autologin\]/ { in_sec = 1; next }
+			/^[[:space:]]*\[/ { in_sec = 0 }
+			in_sec && /^[[:space:]]*User[[:space:]]*=[[:space:]]*[^[:space:]#]+/ { found = 1 }
+			END { exit(found ? 0 : 1) }
+		' "$f"; then
+			echo "$f"
+			return 0
+		fi
+	done
+	for f in "$etc/lightdm/lightdm.conf" "$etc"/lightdm/lightdm.conf.d/*.conf; do
+		if [ -r "$f" ] && grep -Eq '^[[:space:]]*autologin-user[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$f"; then
+			echo "$f"
+			return 0
+		fi
+	done
+	return 1
+}
+
+has_startup_lock() {
+	dropin_dir="${XDG_CONFIG_HOME:-${HOME:-}/.config}/quark-de/sway"
+	[ -d "$dropin_dir" ] || return 1
+	for f in "$dropin_dir"/*; do
+		[ -r "$f" ] || continue
+		if grep -Eq '^[[:space:]]*exec[[:space:]]+(quark-de-lock|swaylock)([[:space:]]|$)' "$f"; then
+			return 0
+		fi
+	done
+	return 1
+}
+
+check_autologin() {
+	src="$(detect_autologin)" || return 0
+	if ! command -v swaylock >/dev/null 2>&1; then
+		echo "warning  autologin — auto-login is enabled ($src) without swaylock; install swaylock and lock on startup"
+	elif ! has_startup_lock; then
+		echo "warning  autologin — auto-login is enabled ($src) with no startup lock; add 'exec quark-de-lock' in ~/.config/quark-de/sway/autologin"
+	else
+		echo "ok       autologin"
+	fi
+}
+
 case "${1:-}" in
 -h | --help)
 	usage
@@ -156,6 +211,7 @@ case "${1:-}" in
 --check | doctor)
 	warn_optional
 	check_portals
+	check_autologin
 	check sway quark foot "$(browser)" swayidle swaylock
 	exit
 	;;
