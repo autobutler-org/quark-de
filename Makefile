@@ -3,7 +3,7 @@ WAYLAND_SESSIONS ?= /usr/share/wayland-sessions
 
 .PHONY: help install uninstall check test
 
-HELPERS = $(wildcard session/quark-de-*)
+HELPERS = $(filter-out %.desktop,$(wildcard session/quark-de-*))
 SHELL_FILES = session/quark-de $(HELPERS) $(wildcard tests/*.sh tests/*/*.sh)
 
 help:
@@ -17,15 +17,19 @@ install:
 	sed 's|^share=.*|share="$(PREFIX)/share/quark-de/sway"|' session/quark-de > $(DESTDIR)$(PREFIX)/bin/quark-de
 	chmod 755 $(DESTDIR)$(PREFIX)/bin/quark-de
 	install -m755 $(HELPERS) $(DESTDIR)$(PREFIX)/bin/
+	sed 's|^share=.*|share="$(PREFIX)/share/quark-de/sway"|' session/quark-de-kiosk > $(DESTDIR)$(PREFIX)/bin/quark-de-kiosk
+	chmod 755 $(DESTDIR)$(PREFIX)/bin/quark-de-kiosk
 	sed 's|^set $$share .*|set $$share $(PREFIX)/share/quark-de|' config/sway/config > $(DESTDIR)$(PREFIX)/share/quark-de/sway/config
+	sed 's|^set $$share .*|set $$share $(PREFIX)/share/quark-de|' config/sway/kiosk > $(DESTDIR)$(PREFIX)/share/quark-de/sway/kiosk
 	install -m644 config/mako/config $(DESTDIR)$(PREFIX)/share/quark-de/mako/config
 	install -m644 config/xdg-desktop-portal-wlr/config $(DESTDIR)$(PREFIX)/share/quark-de/xdg/xdg-desktop-portal-wlr/config
 	install -m644 config/sway/fallback $(DESTDIR)$(PREFIX)/share/quark-de/sway/fallback
 	install -m644 config/xdg-desktop-portal/quark-portals.conf $(DESTDIR)$(PREFIX)/share/xdg-desktop-portal/quark-portals.conf
 	sed 's|^Exec=.*|Exec=$(PREFIX)/bin/quark-de|' session/quark-de.desktop > $(DESTDIR)$(WAYLAND_SESSIONS)/quark-de.desktop
+	sed 's|^Exec=.*|Exec=$(PREFIX)/bin/quark-de-kiosk|' session/quark-de-kiosk.desktop > $(DESTDIR)$(WAYLAND_SESSIONS)/quark-de-kiosk.desktop
 
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/quark-de $(addprefix $(DESTDIR)$(PREFIX)/bin/,$(notdir $(HELPERS))) $(DESTDIR)$(WAYLAND_SESSIONS)/quark-de.desktop $(DESTDIR)$(PREFIX)/share/xdg-desktop-portal/quark-portals.conf
+	rm -f $(DESTDIR)$(PREFIX)/bin/quark-de $(addprefix $(DESTDIR)$(PREFIX)/bin/,$(notdir $(HELPERS))) $(DESTDIR)$(WAYLAND_SESSIONS)/quark-de.desktop $(DESTDIR)$(WAYLAND_SESSIONS)/quark-de-kiosk.desktop $(DESTDIR)$(PREFIX)/share/xdg-desktop-portal/quark-portals.conf
 	rm -rf $(DESTDIR)$(PREFIX)/share/quark-de
 
 check:
@@ -40,8 +44,9 @@ check:
 	done; exit $$missing
 	shellcheck -x $(SHELL_FILES)
 	shfmt -d $(SHELL_FILES)
-	@tmp="$$(mktemp -d)" && grep -v '^DesktopNames=' session/quark-de.desktop >"$$tmp/quark-de.desktop" && \
-		{ desktop-file-validate "$$tmp/quark-de.desktop"; status=$$?; rm -rf "$$tmp"; exit $$status; }
+	@tmp="$$(mktemp -d)" && for f in session/quark-de.desktop session/quark-de-kiosk.desktop; do \
+		grep -v '^DesktopNames=' "$$f" >"$$tmp/$$(basename "$$f")" && desktop-file-validate "$$tmp/$$(basename "$$f")" || { status=$$?; rm -rf "$$tmp"; exit $$status; }; \
+	done; rm -rf "$$tmp"
 	actionlint
 	sh tests/run.sh tests/unit
 
