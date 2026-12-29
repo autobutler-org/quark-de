@@ -51,6 +51,7 @@ bindsym Ctrl+Alt+1 workspace $quark
 bindsym Ctrl+Alt+2 exec quark-de-focus $browser '(org\.mozilla\.firefox|firefox(-esr)?)' quark-de-browser
 bindsym Ctrl+Alt+3 exec quark-de-focus $terminal foot foot
 bindsym $mod+Tab workspace back_and_forth
+bindsym $mod+space exec quark-de-launcher
 bindsym $mod+slash exec quark-de-hint
 bindsym $mod+F1 exec quark-de-hint
 bindsym $mod+l exec quark-de-lock
