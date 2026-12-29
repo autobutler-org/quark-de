@@ -77,7 +77,7 @@ act() {
 		detach quark-de-browser "$2"
 		swaymsg -q workspace 2:browser
 		;;
-	lock) detach swaylock -f ;;
+	lock) detach quark-de-lock ;;
 	logout) detach quark-de-logout ;;
 	poweroff) detach quark-de-logout poweroff ;;
 	esac

@@ -11,7 +11,7 @@ sway_start
 wait_for 10 test -s "$tmp/swayidle.args" || fail "sway did not start swayidle"
 
 args="$(tr '\n' ' ' <"$tmp/swayidle.args")"
-for part in "timeout 120 swaylock -f" "timeout 600 swaymsg \"output * power off\"" "lock swaylock -f"; do
+for part in "timeout 120 quark-de-lock" "timeout 600 swaymsg \"output * power off\"" "lock quark-de-lock"; do
 	case "$args" in
 	*"$part"*) ;;
 	*) fail "swayidle was started without \"$part\": $args" ;;
