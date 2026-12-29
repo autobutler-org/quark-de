@@ -90,6 +90,19 @@ What Quark DE does about it:
 - Automatic timed clearing of vault copies (30–60 seconds) is handled by the Quark app itself when it copies a
   vault secret.
 
+## Screen capture and sharing
+
+sway exposes `wlr-screencopy` and `ext-image-copy-capture` to any Wayland client running as the desktop user;
+per-client filtering depends on upstream sway `security-context` support.
+
+What Quark DE does about it:
+
+- `config/xdg-desktop-portal-wlr/config` sets `chooser_type=dmenu` with `wofi --dmenu --prompt "Share screen"`, so
+  portal screen-sharing requests require an explicit user choice instead of silently approving by default (and fail
+  closed if `wofi` is absent).
+- `quark-de` prepends its installed `xdg/` directory to `XDG_CONFIG_DIRS` and passes it to
+  `dbus-update-activation-environment` so D-Bus-activated `xdg-desktop-portal-wlr` picks up that config.
+
 ## Out of scope
 
 - Attacks requiring physical access to an unlocked device. The threat model assumes the box is in your home; if someone
