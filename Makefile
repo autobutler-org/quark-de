@@ -13,12 +13,13 @@ help:
 	@echo "make test       run the headless sway tests (needs sway, foot, jq, wl-clipboard, cliphist, mako, libnotify-bin, grim)"
 
 install:
-	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/share/quark-de/sway $(DESTDIR)$(PREFIX)/share/quark-de/mako $(DESTDIR)$(PREFIX)/share/xdg-desktop-portal $(DESTDIR)$(WAYLAND_SESSIONS)
+	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/share/quark-de/sway $(DESTDIR)$(PREFIX)/share/quark-de/mako $(DESTDIR)$(PREFIX)/share/quark-de/xdg/xdg-desktop-portal-wlr $(DESTDIR)$(PREFIX)/share/xdg-desktop-portal $(DESTDIR)$(WAYLAND_SESSIONS)
 	sed 's|^share=.*|share="$(PREFIX)/share/quark-de/sway"|' session/quark-de > $(DESTDIR)$(PREFIX)/bin/quark-de
 	chmod 755 $(DESTDIR)$(PREFIX)/bin/quark-de
 	install -m755 $(HELPERS) $(DESTDIR)$(PREFIX)/bin/
 	sed 's|^set $$share .*|set $$share $(PREFIX)/share/quark-de|' config/sway/config > $(DESTDIR)$(PREFIX)/share/quark-de/sway/config
 	install -m644 config/mako/config $(DESTDIR)$(PREFIX)/share/quark-de/mako/config
+	install -m644 config/xdg-desktop-portal-wlr/config $(DESTDIR)$(PREFIX)/share/quark-de/xdg/xdg-desktop-portal-wlr/config
 	install -m644 config/sway/fallback $(DESTDIR)$(PREFIX)/share/quark-de/sway/fallback
 	install -m644 config/xdg-desktop-portal/quark-portals.conf $(DESTDIR)$(PREFIX)/share/xdg-desktop-portal/quark-portals.conf
 	sed 's|^Exec=.*|Exec=$(PREFIX)/bin/quark-de|' session/quark-de.desktop > $(DESTDIR)$(WAYLAND_SESSIONS)/quark-de.desktop
