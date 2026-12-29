@@ -76,6 +76,20 @@ Not done here, and tracked as a follow-up: running network-facing services (such
 separate UID from the desktop user. Until that exists, an RCE in anything running as the desktop user is full
 control of the session.
 
+## Clipboard handling
+
+On Wayland, any focused client can read the clipboard, and any process running as the desktop user can query it
+with `wl-paste`.
+
+What Quark DE does about it:
+
+- `quark-de-clipboard store` skips any clipboard offer that carries the `x-kde-passwordManagerHint` MIME type, so
+  secrets copied from Quark's vault or another password manager are not written to `cliphist` history.
+- `quark-de-lock` clears both the regular and primary Wayland clipboards (`wl-copy --clear` and
+  `wl-copy --primary --clear`) before invoking `swaylock`, so copied secrets do not linger across lock cycles.
+- Automatic timed clearing of vault copies (30–60 seconds) is handled by the Quark app itself when it copies a
+  vault secret.
+
 ## Out of scope
 
 - Attacks requiring physical access to an unlocked device. The threat model assumes the box is in your home; if someone

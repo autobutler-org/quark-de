@@ -125,7 +125,7 @@ echo "ok  logout rejects an unknown action"
 
 for config in "$repo/config/sway/config" "$repo/config/sway/fallback"; do
 	binding="$(grep "^bindsym \\\$mod+Shift+e " "$config")" || fail "no Super+Shift+E in $config"
-	for part in "-B 'Log out' 'quark-de-logout'" "-Z 'Lock' 'swaylock -f'" \
+	for part in "-B 'Log out' 'quark-de-logout'" "-Z 'Lock' 'quark-de-lock'" \
 		"-B 'Power off' 'quark-de-logout poweroff'" "-B 'Reboot' 'quark-de-logout reboot'"; do
 		case "$binding" in
 		*"$part"*) ;;

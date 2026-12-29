@@ -7,13 +7,13 @@ repo="$(cd "$(dirname "$0")/../.." && pwd)"
 readonly repo
 readonly config="$repo/config/sway/config"
 
-grep -qxF "bindsym \$mod+l exec swaylock -f" "$config" ||
-	fail "Super+L does not lock: add 'bindsym \$mod+l exec swaylock -f' to config/sway/config"
+grep -qxF "bindsym \$mod+l exec quark-de-lock" "$config" ||
+	fail "Super+L does not lock: add 'bindsym \$mod+l exec quark-de-lock' to config/sway/config"
 
 idle="$(grep '^exec swayidle ' "$config")" ||
 	fail "no swayidle exec in config/sway/config: the screen never locks or blanks when idle"
-for part in "-w " "timeout \$lock_timeout 'swaylock -f'" "timeout \$screen_off_timeout 'swaymsg \"output * power off\"'" \
-	"resume 'swaymsg \"output * power on\"'" "before-sleep 'swaylock -f'" "lock 'swaylock -f'"; do
+for part in "-w " "timeout \$lock_timeout 'quark-de-lock'" "timeout \$screen_off_timeout 'swaymsg \"output * power off\"'" \
+	"resume 'swaymsg \"output * power on\"'" "before-sleep 'quark-de-lock'" "lock 'quark-de-lock'"; do
 	case "$idle" in
 	*"$part"*) ;;
 	*) fail "the swayidle exec is missing \"$part\": $idle" ;;

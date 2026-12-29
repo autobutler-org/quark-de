@@ -1,0 +1,10 @@
+#!/bin/sh
+# Clear the Wayland clipboard and lock the session.
+set -eu
+
+if command -v wl-copy >/dev/null 2>&1; then
+	wl-copy --clear 2>/dev/null || :
+	wl-copy --primary --clear 2>/dev/null || :
+fi
+
+exec swaylock -f "$@"
