@@ -22,7 +22,7 @@ workspace $terminal output $primary
 
 # App IDs: Quark's Flutter APPLICATION_ID (quark/linux/CMakeLists.txt), firefox (firefox-esr on Debian), foot.
 assign [app_id="org.autobutler.quark"] workspace $quark
-assign [app_id="^firefox(-esr)?$"] workspace $browser
+assign [app_id="^(org\.mozilla\.firefox|firefox(-esr)?)$"] workspace $browser
 assign [app_id="foot"] workspace $terminal
 for_window [app_id="org.autobutler.quark"] fullscreen enable
 focus_on_window_activation focus
@@ -45,10 +45,10 @@ exec quark-de-polkit
 
 # The first workspace bound below is the one sway starts on.
 bindsym $mod+1 workspace $quark
-bindsym $mod+2 exec quark-de-focus $browser 'firefox(-esr)?' quark-de-browser
+bindsym $mod+2 exec quark-de-focus $browser '(org\.mozilla\.firefox|firefox(-esr)?)' quark-de-browser
 bindsym $mod+3 exec quark-de-focus $terminal foot foot
 bindsym Ctrl+Alt+1 workspace $quark
-bindsym Ctrl+Alt+2 exec quark-de-focus $browser 'firefox(-esr)?' quark-de-browser
+bindsym Ctrl+Alt+2 exec quark-de-focus $browser '(org\.mozilla\.firefox|firefox(-esr)?)' quark-de-browser
 bindsym Ctrl+Alt+3 exec quark-de-focus $terminal foot foot
 bindsym $mod+Tab workspace back_and_forth
 bindsym $mod+slash exec quark-de-hint
