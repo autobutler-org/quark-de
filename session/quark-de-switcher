@@ -1,0 +1,66 @@
+#!/bin/sh
+# Window switcher overlay across all workspaces (Alt+Tab).
+set -eu
+
+mode=focus
+case "${1:-}" in
+"" | --focus) mode=focus ;;
+--close) mode=close ;;
+--list) mode=list ;;
+-h | --help)
+	cat <<USAGE
+Usage: quark-de-switcher [--focus | --close | --list]
+
+List open windows across all sway workspaces and focus (or close) the chosen one.
+USAGE
+	exit 0
+	;;
+*)
+	echo "quark-de-switcher: unknown argument '$1'" >&2
+	exit 2
+	;;
+esac
+
+list_windows() {
+	swaymsg -t get_tree | jq -r '
+		.nodes[]
+		| select(.type == "output" and .name != "__i3")
+		| .nodes[]
+		| select(.type == "workspace")
+		| .name as $ws
+		| (.. | objects | select((.pid // 0) > 0 and (.type == "con" or .type == "floating_con")))
+		| "\(.id)\t[\($ws)] \(.app_id // .window_properties.class // "window"): \(.name // "")"
+	'
+}
+
+if [ "$mode" = list ]; then
+	list_windows
+	exit 0
+fi
+
+if command -v fuzzel >/dev/null 2>&1; then
+	picker() { fuzzel --dmenu --prompt "$1: "; }
+elif command -v wofi >/dev/null 2>&1; then
+	picker() { wofi --dmenu --prompt "$1"; }
+else
+	swaynag -t warning -m 'The window switcher needs wofi or fuzzel: sudo apt install wofi'
+	exit 1
+fi
+
+windows="$(list_windows)"
+[ -n "$windows" ] || exit 0
+
+prompt=Windows
+[ "$mode" = close ] && prompt='Close window'
+
+choice="$(printf '%s\n' "$windows" | picker "$prompt")" || exit 0
+id="$(printf '%s\n' "$choice" | cut -f1)"
+case "$id" in
+'' | *[!0-9]*) exit 0 ;;
+esac
+
+if [ "$mode" = close ]; then
+	swaymsg -q "[con_id=$id] kill"
+else
+	swaymsg -q "[con_id=$id] focus"
+fi
