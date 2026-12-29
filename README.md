@@ -347,6 +347,10 @@ Firefox: provide `quark` yourself. Only `nix flake check` has been run.
 - Quark drives the workspaces itself (a "Browser" / "Terminal" button sending `workspace 2:browser` through
   `quark-de-ctl`), so the keybinds become a fallback instead of the only way to switch.
 
+## Architecture decisions
+
+- [ADR-0001: Use sway as the compositor with Quark as the shell](docs/adr/0001-use-sway-as-compositor.md)
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). `make check` lints (needs `shellcheck`, `shfmt`, `desktop-file-validate` and
