@@ -355,6 +355,13 @@ Firefox: provide `quark` yourself. Only `nix flake check` has been run.
 
 - [ADR-0001: Use sway as the compositor with Quark as the shell](docs/adr/0001-use-sway-as-compositor.md)
 
+## Kiosk mode
+
+For shared family displays or dedicated kiosk units, `make install` also installs a **Quark (Kiosk)** session
+(`quark-de-kiosk` + `config/sway/kiosk`). It runs only Quark fullscreen on `1:quark` with no browser, terminal,
+autostart apps, or shell escape (the crash-loop bar offers only **Retry** and **Log out**). Run it under a
+dedicated unprivileged guest account (ideally with a tmpfs home directory).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). `make check` lints (needs `shellcheck`, `shfmt`, `desktop-file-validate` and

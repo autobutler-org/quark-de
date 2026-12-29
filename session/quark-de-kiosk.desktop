@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Quark (Kiosk)
+Comment=Quark-only kiosk session without browser or terminal
+Exec=quark-de-kiosk
+Type=Application
+DesktopNames=quark-de-kiosk

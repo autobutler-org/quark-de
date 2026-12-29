@@ -1,0 +1,65 @@
+#!/bin/sh
+# Start the Quark kiosk session: sway with Quark only (no browser or terminal).
+set -eu
+
+share="$(cd "$(dirname "$0")/.." && pwd)/share/quark-de/sway"
+readonly kiosk="$share/kiosk"
+
+usage() {
+	cat <<USAGE
+Usage: quark-de-kiosk [--check | -h]
+
+Start the Quark kiosk session (Quark only, with no browser or terminal).
+Usually started by a display manager: pick "Quark (Kiosk)" at the login screen.
+
+  --check   list missing dependencies for the kiosk session
+  -h        show this help
+USAGE
+}
+
+case "${1:-}" in
+-h | --help)
+	usage
+	exit 0
+	;;
+--check)
+	missing=0
+	for cmd in sway quark swayidle swaylock; do
+		if command -v "$cmd" >/dev/null 2>&1; then
+			echo "ok       $cmd"
+		else
+			echo "missing  $cmd"
+			missing=1
+		fi
+	done
+	if [ ! -r "$kiosk" ]; then
+		echo "missing  $kiosk — run 'make install' from the quark-de repository"
+		missing=1
+	fi
+	exit "$missing"
+	;;
+"") ;;
+*)
+	echo "quark-de-kiosk: unknown argument '$1'" >&2
+	usage >&2
+	exit 2
+	;;
+esac
+
+for cmd in sway quark; do
+	if ! command -v "$cmd" >/dev/null 2>&1; then
+		echo "quark-de-kiosk: error: $cmd is missing — install it, then log in again." >&2
+		exit 1
+	fi
+done
+
+if [ ! -r "$kiosk" ]; then
+	echo "quark-de-kiosk: error: $kiosk is missing — run 'make install' from the quark-de repository." >&2
+	exit 1
+fi
+
+export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+xdg_config_dir="$(dirname "$share")/xdg"
+export XDG_CONFIG_DIRS="$xdg_config_dir:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export XDG_CURRENT_DESKTOP=Quark:sway XDG_SESSION_DESKTOP=quark-de-kiosk
+exec sway --config "$kiosk"
