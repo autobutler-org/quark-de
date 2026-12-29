@@ -79,6 +79,10 @@ set $screen_off_timeout 900
 
 While locked, only the volume, brightness and media keys work, and notifications stay hidden behind the lock.
 
+If you configure display-manager auto-login (for example, `greetd`'s `[initial_session]`), add a drop-in at
+`~/.config/quark-de/sway/autologin` with `exec quark-de-lock` (or `exec swaylock -f`) so a reboot does not leave
+the session unlocked. `quark-de --check` warns when auto-login is enabled without a locker or startup lock.
+
 Two things the lock does not cover:
 
 - **Other consoles.** `Ctrl+Alt+F<n>` still switches to a text console. The lock keeps this session covered, but
