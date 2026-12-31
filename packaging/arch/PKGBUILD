@@ -34,6 +34,7 @@ optdepends=(
 )
 provides=("$_pkgname")
 conflicts=("$_pkgname")
+backup=('etc/xdg/xdg-desktop-portal-wlr/Quark')
 source=("git+$url.git")
 sha256sums=('SKIP')
 

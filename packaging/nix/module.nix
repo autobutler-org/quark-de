@@ -48,6 +48,12 @@ in
         xdg.portal = {
           enable = true;
           wlr.enable = true;
+          # NixOS starts the portal with this config alone, never /etc/xdg. It
+          # must ask which screen to share, as config/xdg-desktop-portal-wlr does.
+          wlr.settings.screencast = {
+            chooser_type = lib.mkDefault "dmenu";
+            chooser_cmd = lib.mkDefault "${lib.getExe pkgs.wofi} --dmenu --prompt \"Share screen\"";
+          };
           extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
           configPackages = [ cfg.package ];
         };

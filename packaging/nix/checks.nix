@@ -53,6 +53,7 @@ in
   module =
     assert lib.elem quark-de config.services.displayManager.sessionPackages;
     assert config.programs.sway.enable;
+    assert config.xdg.portal.wlr.settings.screencast.chooser_type == "dmenu";
     assert config.services.greetd.settings.initial_session.user == "kiosk";
     assert config.services.greetd.settings.initial_session.command == lib.getExe quark-de;
     pkgs.writeText "quark-de-module-check" (

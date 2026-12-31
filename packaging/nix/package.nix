@@ -74,7 +74,7 @@ stdenvNoCC.mkDerivation {
 
   installPhase = ''
     runHook preInstall
-    make install PREFIX=$out WAYLAND_SESSIONS=$out/share/wayland-sessions
+    make install PREFIX=$out SYSCONFDIR=$out/etc WAYLAND_SESSIONS=$out/share/wayland-sessions
     runHook postInstall
   '';
 

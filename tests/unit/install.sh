@@ -19,7 +19,7 @@ grep -qx 'Exec=/usr/bin/quark-de' "$desktop" ||
 grep -qx 'share="/usr/share/quark-de/sway"' "$launcher" ||
 	fail "make install did not bake PREFIX into the launcher: $(grep '^share=' "$launcher")"
 
-make -s -C "$repo" install PREFIX="$tmp/prefix" WAYLAND_SESSIONS="$tmp/wayland-sessions" >/dev/null
+make -s -C "$repo" install PREFIX="$tmp/prefix" SYSCONFDIR="$tmp/etc" WAYLAND_SESSIONS="$tmp/wayland-sessions" >/dev/null
 "$tmp/prefix/bin/quark-de" --check >"$tmp/check.log" 2>&1 || :
 grep -Eq '^(ok|missing) +sway( |$)' "$tmp/check.log" || fail "quark-de --check did not run its checks: $(cat "$tmp/check.log")"
 if grep -q '^missing  /' "$tmp/check.log"; then

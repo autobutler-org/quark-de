@@ -257,7 +257,5 @@ fi
 need_file "$config"
 # The XDG base directory default; AppImages prepend to it, and without /usr/share GTK cannot find the MIME database.
 export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-xdg_config_dir="$(dirname "$share")/xdg"
-export XDG_CONFIG_DIRS="$xdg_config_dir:${XDG_CONFIG_DIRS:-/etc/xdg}"
 export XDG_CURRENT_DESKTOP=Quark:sway XDG_SESSION_DESKTOP=quark-de
 exec sway --config "$config"

@@ -8,7 +8,7 @@ fail() {
 harness_setup() {
 	tmp="$(mktemp -d)"
 	repo="$(cd "$(dirname "$0")/../.." && pwd)"
-	make -s -C "$repo" install PREFIX="$tmp/usr" WAYLAND_SESSIONS="$tmp/wayland-sessions" >/dev/null
+	make -s -C "$repo" install PREFIX="$tmp/usr" SYSCONFDIR="$tmp/etc" WAYLAND_SESSIONS="$tmp/wayland-sessions" >/dev/null
 	config="$tmp/usr/share/quark-de/sway/config"
 	runtime="$tmp/run"
 	mkdir -p "$runtime" "$tmp/shim"

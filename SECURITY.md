@@ -101,8 +101,11 @@ What Quark DE does about it:
 - `config/xdg-desktop-portal-wlr/config` sets `chooser_type=dmenu` with `wofi --dmenu --prompt "Share screen"`, so
   portal screen-sharing requests require an explicit user choice instead of silently approving by default (and fail
   closed if `wofi` is absent).
-- `quark-de` prepends its installed `xdg/` directory to `XDG_CONFIG_DIRS` and passes it to
-  `dbus-update-activation-environment` so D-Bus-activated `xdg-desktop-portal-wlr` picks up that config.
+- `make install` puts it at `/etc/xdg/xdg-desktop-portal-wlr/Quark`. `xdg-desktop-portal-wlr` reads that file only
+  when `XDG_CURRENT_DESKTOP` names `Quark`, which both sessions set, so other desktops keep their own settings. On
+  NixOS the module sets the same two options through `xdg.portal.wlr.settings`, for every wlroots desktop.
+- Your own `~/.config/xdg-desktop-portal-wlr/config` (or `Quark`) comes first and replaces it, so keep a chooser in
+  it.
 
 ## Auto-login
 

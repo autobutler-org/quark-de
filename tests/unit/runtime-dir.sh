@@ -4,7 +4,7 @@ set -eu
 . "$(dirname "$0")/../lib.sh"
 
 unit_setup
-make -s -C "$repo" install PREFIX="$tmp/usr" WAYLAND_SESSIONS="$tmp/wayland-sessions" >/dev/null
+make -s -C "$repo" install PREFIX="$tmp/usr" SYSCONFDIR="$tmp/etc" WAYLAND_SESSIONS="$tmp/wayland-sessions" >/dev/null
 for tool in dirname mkdir date ls; do
 	ln -s "$(command -v "$tool")" "$tmp/shim/$tool"
 done
