@@ -5,7 +5,7 @@ set -eu
 
 unit_setup
 readonly launcher="$tmp/root/usr/bin/quark-de"
-make -s -C "$repo" install PREFIX="$tmp/root/usr" WAYLAND_SESSIONS="$tmp/root/wayland-sessions" >/dev/null
+make -s -C "$repo" install PREFIX="$tmp/root/usr" SYSCONFDIR="$tmp/etc" WAYLAND_SESSIONS="$tmp/root/wayland-sessions" >/dev/null
 for tool in dirname cat ls id; do
 	ln -s "$(command -v "$tool")" "$tmp/shim/$tool"
 done

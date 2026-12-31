@@ -57,6 +57,8 @@ side workspaces. Pick "Quark" at the display manager login screen.
 %{_bindir}/quark-de-*
 %{_datadir}/quark-de/
 %{_datadir}/xdg-desktop-portal/quark-portals.conf
+%dir %{_sysconfdir}/xdg/xdg-desktop-portal-wlr
+%config(noreplace) %{_sysconfdir}/xdg/xdg-desktop-portal-wlr/Quark
 %{_datadir}/wayland-sessions/quark-de.desktop
 
 %changelog

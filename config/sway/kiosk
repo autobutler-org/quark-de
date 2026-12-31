@@ -18,7 +18,7 @@ assign [app_id="org.autobutler.quark"] workspace $quark
 for_window [app_id="org.autobutler.quark"] fullscreen enable
 focus_on_window_activation focus
 
-exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_CONFIG_DIRS SWAYSOCK
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP SWAYSOCK
 exec quark-de-keyboard
 exec quark-de-respawn --kiosk $quark
 exec swayidle -w timeout $lock_timeout 'quark-de-lock' timeout $screen_off_timeout 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' before-sleep 'quark-de-lock' lock 'quark-de-lock'

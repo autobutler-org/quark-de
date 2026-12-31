@@ -273,7 +273,8 @@ then attach it to your issue.
 
 The session sets `XDG_CURRENT_DESKTOP=Quark:sway`, and `make install` puts `quark-portals.conf` in
 `$PREFIX/share/xdg-desktop-portal/`: screen sharing and screenshots go to the wlr portal, everything else (file
-pickers, settings) to the gtk one.
+pickers, settings) to the gtk one. It also puts `/etc/xdg/xdg-desktop-portal-wlr/Quark` in place (`SYSCONFDIR` moves
+`/etc`), which makes screen sharing ask which screen to share every time.
 
 The browser starts without `SWAYSOCK` and `I3SOCK` (`quark-de-browser` unsets them), so it and the processes it
 spawns are not handed sway's IPC socket; see [SECURITY.md](SECURITY.md#trust-boundary-the-sway-ipc-socket).

@@ -26,7 +26,7 @@ snapshot() {
 }
 
 # A system that already has the directories and another session the install shares.
-mkdir -p "$root/usr/bin" "$root/usr/share/wayland-sessions" "$root/usr/share/xdg-desktop-portal"
+mkdir -p "$root/usr/bin" "$root/usr/share/wayland-sessions" "$root/usr/share/xdg-desktop-portal" "$root/etc/xdg"
 : >"$root/usr/bin/sway"
 : >"$root/usr/share/wayland-sessions/sway.desktop"
 snapshot "$root" >"$tmp/before"
@@ -42,7 +42,7 @@ cmp -s "$tmp/expected-config" "$root/usr/share/quark-de/sway/config" ||
 grep -qx 'Exec=/usr/bin/quark-de' "$root/usr/share/wayland-sessions/quark-de.desktop" ||
 	fail "the upgrade did not rewrite Exec=: $(grep '^Exec=' "$root/usr/share/wayland-sessions/quark-de.desktop")"
 
-mkdir -p "$fresh/usr/bin" "$fresh/usr/share/wayland-sessions" "$fresh/usr/share/xdg-desktop-portal"
+mkdir -p "$fresh/usr/bin" "$fresh/usr/share/wayland-sessions" "$fresh/usr/share/xdg-desktop-portal" "$fresh/etc/xdg"
 : >"$fresh/usr/bin/sway"
 : >"$fresh/usr/share/wayland-sessions/sway.desktop"
 make -s -C "$repo" install DESTDIR="$fresh" PREFIX=/usr >/dev/null
@@ -58,14 +58,14 @@ cmp -s "$tmp/before" "$tmp/after" ||
 
 # The upgraded launcher finds its config: install where it runs, without DESTDIR.
 readonly prefix="$tmp/prefix"
-make -s -C "$old" install PREFIX="$prefix" WAYLAND_SESSIONS="$prefix/share/wayland-sessions" >/dev/null
-make -s -C "$repo" install PREFIX="$prefix" WAYLAND_SESSIONS="$prefix/share/wayland-sessions" >/dev/null
+make -s -C "$old" install PREFIX="$prefix" SYSCONFDIR="$prefix/etc" WAYLAND_SESSIONS="$prefix/share/wayland-sessions" >/dev/null
+make -s -C "$repo" install PREFIX="$prefix" SYSCONFDIR="$prefix/etc" WAYLAND_SESSIONS="$prefix/share/wayland-sessions" >/dev/null
 "$prefix/bin/quark-de" --check >"$tmp/check.log" 2>&1 || :
 grep -Eq '^(ok|missing) +sway( |$)' "$tmp/check.log" || fail "quark-de --check did not run its checks after the upgrade: $(cat "$tmp/check.log")"
 if grep -q '^missing  /' "$tmp/check.log"; then
 	fail "quark-de --check did not find the upgraded config: $(cat "$tmp/check.log")"
 fi
-make -s -C "$repo" uninstall PREFIX="$prefix" WAYLAND_SESSIONS="$prefix/share/wayland-sessions" >/dev/null
+make -s -C "$repo" uninstall PREFIX="$prefix" SYSCONFDIR="$prefix/etc" WAYLAND_SESSIONS="$prefix/share/wayland-sessions" >/dev/null
 leftover="$(find "$prefix" ! -type d)"
 [ -z "$leftover" ] || fail "make uninstall left files behind after the upgrade: $leftover"
 echo "ok  install-leftovers"
